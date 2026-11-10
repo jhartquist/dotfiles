@@ -157,8 +157,8 @@ in
 
   # Old config's delta pager, gruvbox-ified to match everything else.
   programs.lazygit.enable = true;   # git TUI; without this the settings below never get written
-  programs.lazygit.settings.git.pagers = [
-    { colorArg = "always"; pager = ''delta --dark --paging=never --syntax-theme="gruvbox-dark"''; }
+  programs.lazygit.settings.git.diffRenderers = [
+    { colorArg = "always"; command = ''delta --dark --paging=never --syntax-theme="gruvbox-dark"''; }
   ];
 
   programs.fzf.enable = true;      # ctrl-r history, ctrl-t files, alt-c cd
