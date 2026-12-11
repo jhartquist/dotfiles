@@ -256,4 +256,10 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
   home.file.".codex/AGENTS.md".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
+
+  # Keep Rust dev build artifacts lean.
+  home.file.".cargo/config.toml".text = ''
+    [profile.dev]
+    debug = "line-tables-only"
+  '';
 }

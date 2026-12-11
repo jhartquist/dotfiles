@@ -15,7 +15,8 @@ config.font_size = 15.0
 config.window_background_opacity = 0.9
 config.macos_window_background_blur = 50
 config.hide_tab_bar_if_only_one_tab = true
-config.window_decorations = "RESIZE"
+-- macOS: no title bar. Linux/GNOME: keep a title bar so the window can be moved.
+config.window_decorations = wezterm.target_triple:find("darwin") and "RESIZE" or "TITLE | RESIZE"
 
 -- RESIZE decorations drop the green button, so bind the standard macOS
 -- fullscreen shortcut. Non-native = instant borderless overlay, no Space.

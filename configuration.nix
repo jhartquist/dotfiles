@@ -8,7 +8,12 @@
   nixpkgs.hostPlatform = "aarch64-darwin";
 
   system.primaryUser = user;
-  users.users.${user}.home = "/Users/${user}";
+  users.users.${user} = {
+    home = "/Users/${user}";
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOXSH5vB+gqUXudqnSbdgsQpuGcyekNGsmj7kxTj/TPu personal-key"
+    ];
+  };
   system.stateVersion = 6;
 
   # The comprehensive-Mac layer. Grows over time; add settings incrementally.
@@ -55,18 +60,24 @@
   # sleeps on its own schedule, and closing the lid still sleeps the machine.
   power.sleep.computer = "never";
 
-  # Swap ⌘ and ⌥ on the external MX Keys ONLY (its Bolt receiver is 0x46d/0xc548),
-  # so the physical Alt/Start cluster matches an Apple keyboard's ⌥/⌘ order. Done
-  # as a device-scoped hidutil agent rather than nix-darwin's
-  # system.keyboard.userKeyMapping, because that option is global and would also
-  # swap the built-in MacBook keyboard. 0x7000000E3 = left ⌘, 0x7000000E2 = left ⌥.
+  # Key remaps, all owned by this one agent. Every keyboard: Caps Lock → Esc.
+  # The external MX Keys (Bolt receiver 0x46d/0xc548) also swaps ⌘ and ⌥, so
+  # its physical Alt/Start cluster matches an Apple keyboard's ⌥/⌘ order.
+  # Not nix-darwin's system.keyboard.*: its global `hidutil --set` replaces
+  # every device's mapping, wiping the MX swap on each switch and boot. Here the
+  # global set runs first, then the MX override, which must repeat Caps → Esc
+  # since a device mapping replaces the global one rather than merging.
+  # 0x700000039 = Caps Lock, 0x700000029 = Esc, 0x7000000E3 = left ⌘, 0x7000000E2 = left ⌥.
   # Device-scoped mappings die with the device instance, so unplugging the dock
   # and replugging silently reverts the swap; LaunchEvents re-fires the agent on
   # every receiver attach. launchd keeps relaunching such a job until it takes
   # the event off the stream, which a shell script can't (an `sh -c` version
   # ran every 10s forever), so a tiny helper takes it, waits 2s for the HID
-  # services to register, then execs hidutil.
-  launchd.user.agents.mx-keys-swap-cmd-option.serviceConfig = {
+  # services to register, then execs the hidutil calls.
+  launchd.user.agents.keymap.serviceConfig = let
+    capsToEsc = ''{"HIDKeyboardModifierMappingSrc":0x700000039,"HIDKeyboardModifierMappingDst":0x700000029}'';
+    swapCmdOpt = ''{"HIDKeyboardModifierMappingSrc":0x7000000E3,"HIDKeyboardModifierMappingDst":0x7000000E2},{"HIDKeyboardModifierMappingSrc":0x7000000E2,"HIDKeyboardModifierMappingDst":0x7000000E3}'';
+  in {
     ProgramArguments = [
       "${pkgs.runCommandCC "iokit-event-then" { } ''
         mkdir -p $out/bin
@@ -84,9 +95,11 @@
         }
         EOF
       ''}/bin/iokit-event-then"
-      "/usr/bin/hidutil" "property"
-      "--matching" ''{"VendorID":0x46D,"ProductID":0xC548}''
-      "--set" ''{"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":0x7000000E3,"HIDKeyboardModifierMappingDst":0x7000000E2},{"HIDKeyboardModifierMappingSrc":0x7000000E2,"HIDKeyboardModifierMappingDst":0x7000000E3}]}''
+      "/bin/sh" "-c" ''
+        /usr/bin/hidutil property --set '{"UserKeyMapping":[${capsToEsc}]}' &&
+        exec /usr/bin/hidutil property --matching '{"VendorID":0x46D,"ProductID":0xC548}' \
+          --set '{"UserKeyMapping":[${capsToEsc},${swapCmdOpt}]}'
+      ''
     ];
     RunAtLoad = true;
     LaunchEvents."com.apple.iokit.matching".mx-keys-receiver-attached = {
@@ -121,6 +134,17 @@
     brews = [ "herdr" "act" "libyaml" "ffmpeg" "nasm" "ninja" "pkgconf" ];
     casks = [
       "codex"                  # OpenAI's terminal coding agent
+      "vercel"                 # Vercel CLI (`vercel`/`vc`); native binary, not in nixpkgs
+      "ngrok"                  # public HTTPS tunnels to local servers (webhook testing)
+      "orbstack"               # fast Docker / Linux VMs on macOS
+      "zed"                    # editor
+      "claude"                 # Claude desktop app
+      "chatgpt"                # ChatGPT desktop app
+      "obs"                    # screen / video recording
+      "discord"
+      "slack"
+      "zoom"
+      "loom"
       "google-chrome"
       "wezterm"
       "raycast"

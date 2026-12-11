@@ -8,5 +8,6 @@ home/.config/herdr/plugins/
 home/.config/herdr/release-notes.json
 .lavish/
 home/.claude/skills/synced/
+home/.claude/skills/.trash/
 home/.config/herdr/*.sock.agent
 home/.config/herdr/session-snapshots/

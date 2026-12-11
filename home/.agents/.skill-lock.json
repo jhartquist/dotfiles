@@ -1,15 +1,6 @@
 {
   "version": 3,
   "skills": {
-    "lavish": {
-      "source": "kunchenguid/lavish-axi",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/kunchenguid/lavish-axi.git",
-      "skillPath": "skills/lavish/SKILL.md",
-      "skillFolderHash": "17f97414dc67494387dbaa7226bc3956c16ff2e6",
-      "installedAt": "2026-07-28T22:04:17.065Z",
-      "updatedAt": "2026-08-18T16:08:23.705Z"
-    },
     "find-skills": {
       "source": "vercel-labs/skills",
       "sourceType": "github",
@@ -28,6 +19,24 @@
       "wellKnownDigest": "sha256:e6c63279a6544839f94a3a81763f244f1fe22aba77948b8f837d1a9078c4fa8b",
       "installedAt": "2026-11-05T21:29:23.427Z",
       "updatedAt": "2026-11-05T21:29:23.427Z"
+    },
+    "lplan": {
+      "source": "lucasmeijer/lucas-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/lucasmeijer/lucas-skills.git",
+      "skillPath": "skills/lplan/SKILL.md",
+      "skillFolderHash": "b5de5b0b63cc361894a19e59967c32b71a579e78",
+      "installedAt": "2026-11-11T00:28:43.957Z",
+      "updatedAt": "2026-11-11T00:28:43.957Z"
+    },
+    "narrated-video": {
+      "source": "lucasmeijer/lucas-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/lucasmeijer/lucas-skills.git",
+      "skillPath": "skills/narrated-video/SKILL.md",
+      "skillFolderHash": "6011c1e00475d0e51ccbc2fde82cecefa5bae7fb",
+      "installedAt": "2026-11-11T00:28:43.961Z",
+      "updatedAt": "2026-11-11T00:28:43.961Z"
     }
   },
   "dismissed": {
